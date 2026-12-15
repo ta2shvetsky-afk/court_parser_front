@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Парсер судебных документов</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 40px auto; padding: 0 20px; }
+    label { display: block; margin: 15px 0 5px; font-weight: 600; }
+    input, select, textarea, button { padding: 8px 12px; font-size: 14px; width: 100%; box-sizing: border-box; }
+    button { margin-top: 20px; background: #2563eb; color: white; border: none; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    button:disabled { background: #94a3b8; cursor: not-allowed; }
+    #result { margin-top: 30px; border: 1px solid #ccc; padding: 15px; min-height: 200px; white-space: pre-wrap; background: #f9f9f9; font-family: monospace; }
+    .row { display: flex; gap: 15px; }
+    .row > div { flex: 1; }
+    .hint { font-size: 12px; color: #666; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Парсер судебных документов (office.sud.kz)</h1>
+
+  <div class="row">
+    <div>
+      <label>Дата начала</label>
+      <input type="date" id="dateFrom" value="2025-12-01">
+    </div>
+    <div>
+      <label>Дата окончания</label>
+      <input type="date" id="dateTo" value="2026-12-15">
+    </div>
+  </div>
+
+  <label>Регион (district-field)</label>
+  <select id="regionSelect">
+    <option value="3" selected>3 — Алматы қаласы</option>
+    <!-- При необходимости добавьте другие регионы -->
+  </select>
+
+  <label>Суд (court-field)</label>
+  <select id="courtSelect">
+    <option value="">-- Таңдаңыз --</option>
+    <option value="14">Алматы қаласы Алмалы аудандық соты (Қылмыстық істер)</option>
+    <option value="15">Алматы қаласы Әуезов аудандық соты (Қылмыстық істер)</option>
+    <option value="16">Алматы қаласы Бостандық аудандық соты (Азаматтық істер)</option>
+    <option value="17">Алматы қаласы Жетісу аудандық соты (Азаматтық істер)</option>
+    <option value="18">Алматы қаласы Медеу аудандық соты (Азаматтық істер)</option>
+    <option value="19">Алматы қаласы Түркісіб аудандық соты (Азаматтық, қылмыстық істер)</option>
+    <option value="20">Алматы қаласы Алмалы ауданының №2 аудандық соты (Азаматтық істер)</option>
+    <option value="378">Алматы қаласы Медеу ауданының №2 аудандық соты (Қылмыстық істер)</option>
+    <option value="21">Алматы қаласы мамандандырылған ауданаралық экономикалық соты (Азаматтық істер (АПК 27-б.1-б.)</option>
+    <option value="22">Алматы қаласының әкімшілік құқық бұзушылықтар жөніндегі мамандандырылған ауданаралық соты</option>
+    <option value="23">Алматы қаласының кәмелетке толмағандар істері жөніндегі мамандандырылған ауданаралық соты (Азаматтық, қылмыстық, әкімшілік істер (АПК 27-б. 3-б., ҚПК 307-б., ҚР ӘҚтК 682-б.)</option>
+    <option value="24">Алматы қаласы Әуезов ауданының №2 аудандық соты (Азаматтық істер)</option>
+    <option value="25">Алматы қаласы Бостандық ауданының №2 аудандық соты (Қылмыстық істер)</option>
+    <option value="26">Алматы қаласы Жетісу ауданының №2 аудандық соты (Қылмыстық істер)</option>
+    <option value="27">Алматы қаласының Алатау аудандық соты (Азаматтық, қылмыстық істер)</option>
+    <option value="380">Алматы қаласы Наурызбай аудандық соты (Азаматтық, қылмыстық істер)</option>
+    <option value="414">Алматы қаласының мамандандырылған ауданаралық әкімшілік соты</option>
+    <option value="397" selected>Алматы қаласының мамандандырылған ауданаралық тергеу соты</option>
+    <option value="28">Алматы қаласының қылмыстық істер жөніндегі мамандандырылған ауданаралық соты (Қылмыстық істер (ҚПК 308-б.)</option>
+    <option value="13">Алматы қалалық соты (Апелляциялық саты)</option>
+  </select>
+
+  <label>Тип судопроизводства (caseType-field)</label>
+  <select id="proceedingSelect">
+    <option value="">-- Таңдаңыз --</option>
+    <option value="CIVIL">Азаматтық іс</option>
+    <option value="CRIMINAL" selected>Қылмыстық іс</option>
+    <option value="ADMINISTRATIVE">Әкімшілік іс</option>
+  </select>
+
+  <label>ФИО (все варианты, через запятую или с новой строки)</label>
+  <textarea id="namesInput" rows="4">Новоселов, Новосёлов, НОВОСЕЛОВ ПАВЕЛ МИХАЙЛОВИЧ, НОВОСЁЛОВ ПАВЕЛ МИХАЙЛОВИЧ</textarea>
+  <div class="hint">Каждое значение — отдельный вариант поиска.</div>
+
+  <button id="searchBtn">Запустить поиск</button>
+
+  <h2>Результат</h2>
+  <div id="result">Здесь появится результат поиска...</div>
+
+  <label>Название файла для сохранения</label>
+  <input type="text" id="filenameInput" placeholder="результат_поиска">
+  <button id="saveBtn">Сохранить в .txt</button>
+
+  <script>
+    const searchBtn = document.getElementById("searchBtn");
+    const resultEl = document.getElementById("result");
+
+    searchBtn.addEventListener("click", async () => {
+      const dateFrom = document.getElementById("dateFrom").value;
+      const dateTo = document.getElementById("dateTo").value;
+      const regionValue = document.getElementById("regionSelect").value;
+      const courtValue = document.getElementById("courtSelect").value;
+      const proceedingValue = document.getElementById("proceedingSelect").value;
+      const rawNames = document.getElementById("namesInput").value;
+
+      if (!dateFrom || !dateTo || !regionValue || !courtValue || !proceedingValue) {
+        alert("Заполните даты, регион, суд и тип производства");
+        return;
+      }
+
+      const names = rawNames
+        .split(/[,\n]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      searchBtn.disabled = true;
+      resultEl.textContent = "Идёт поиск... Это может занять несколько минут.";
+
+      try {
+        const res = await fetch("/api/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            dateFrom, dateTo, regionValue, courtValue, proceedingValue, names
+          })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        resultEl.textContent = data.text;
+      } catch (err) {
+        resultEl.textContent = "Ошибка: " + err.message;
+      } finally {
+        searchBtn.disabled = false;
+      }
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      const content = resultEl.textContent;
+      const filename = document.getElementById("filenameInput").value.trim() || "результат";
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename + ".txt";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+  </script>
+</body>
+</html>
