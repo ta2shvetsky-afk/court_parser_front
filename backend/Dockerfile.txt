@@ -1,21 +1,21 @@
 FROM python:3.10-slim
 
-# Установить Chromium и chromedriver (apt автоматически подберёт совместимые версии)
+# Установить Chromium и chromedriver
 RUN apt-get update && apt-get install -y --no-install-recommends \
     chromium \
     chromium-driver \
     && rm -rf /var/lib/apt/lists/*
 
-# Установить переменные окружения, чтобы Selenium знал, где находится браузер
+# Ключевой момент: заменить DNS на публичный стабильный DNS
+RUN echo "nameserver 8.8.8.8" > /etc/resolv.conf && \
+    echo "nameserver 1.1.1.1" >> /etc/resolv.conf
+
 ENV CHROME_BIN=/usr/bin/chromium
 ENV CHROMEDRIVER_PATH=/usr/bin/chromedriver
 
 WORKDIR /app
-
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-
 COPY . .
 
-# Render по умолчанию ожидает порт 10000, также можно использовать переменную PORT
 CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "10000"]
